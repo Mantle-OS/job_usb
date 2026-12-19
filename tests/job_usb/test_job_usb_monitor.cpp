@@ -147,7 +147,7 @@ TEST_CASE("JobUsbMonitor may bind its async loop during start",
     loop->stop();
 }
 
-#ifndef JOB_CI_BUILD
+#ifdef JOB_TEST_HOTPLUG
 
 //////////////////////////////////////////////////////////
 // Block 4: Real hardware integration
@@ -205,6 +205,6 @@ TEST_CASE("JobUsbMonitor receives a real USB hotplug event",
     loop->stop();
 }
 
-#endif
+#endif // JOB_TEST_HOTPLUG
 
 } // namespace job::usb::tests

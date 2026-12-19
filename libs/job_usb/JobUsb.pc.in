@@ -1,0 +1,13 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+exec_prefix=${prefix}
+libdir=${exec_prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@/job_usb
+
+Name: JobUsb
+Description: USB library for Joseph's Odd Builder
+Version: @PROJECT_VERSION@
+Requires: JobCore JobThreads JobIO
+Requires.private: libusb-1.0 libudev
+Libs: -L${libdir} -lJobUsb
+Libs.private: -latomic -pthread
+Cflags: -I${includedir} @JOBUSB_PC_CFLAGS@

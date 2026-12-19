@@ -347,6 +347,8 @@ TEST_CASE("JobUsb finds a device by sysfs path",
 // Block 6: Public hotplug signal
 //////////////////////////////////////////////////////////
 
+#ifdef JOB_TEST_HOTPLUG
+
 TEST_CASE("JobUsb rescans and emits deviceChanged for real USB hotplug",
           "[job_usb][facade][local][integration][signal]")
 {
@@ -414,6 +416,8 @@ TEST_CASE("JobUsb rescans and emits deviceChanged for real USB hotplug",
     REQUIRE_FALSE(usb.initialized());
 }
 
-#endif
+#endif // JOB_TEST_HOTPLUG
+
+#endif // JOB_CI_BUILD
 
 } // namespace job::usb::tests

@@ -1,4 +1,5 @@
-project(JosephOddBuild_Usb
+cmake_minimum_required(VERSION 3.25)
+project(JosephsOddBuilder_Usb
     VERSION 0.1
     DESCRIPTION "USB library for Joseph's Odd Builder"
     LANGUAGES CXX
@@ -54,41 +55,19 @@ set(JOBUSB_COMPILE_THIS
     ${JOBUSB_DB_HEADERS}    ${JOBUSB_DB_SOURCES}
 )
 
+set(JOBUSB_EXPORT ${CMAKE_CURRENT_BINARY_DIR}/jobusb_export.h)
 
 if(BUILD_SHARED_LIBS)
     add_library(JosephsOddBuilder_Usb SHARED ${JOBUSB_COMPILE_THIS})
 else()
     add_library(JosephsOddBuilder_Usb STATIC ${JOBUSB_COMPILE_THIS})
-    add_compile_definitions(JOBUSB_STATIC_DEFINE)
+    target_compile_definitions(JosephsOddBuilder_Usb PUBLIC JOBUSB_STATIC_DEFINE)
 endif()
-
-set(JOB_USB_EXPORT_FILE ${CMAKE_CURRENT_BINARY_DIR}/jobusb_export.h)
+add_library(Job::Usb ALIAS JosephsOddBuilder_Usb)
 
 generate_export_header(JosephsOddBuilder_Usb
     BASE_NAME JOBUSB
-    EXPORT_FILE_NAME "${JOB_USB_EXPORT_FILE}"
-)
-
-target_link_libraries(JosephsOddBuilder_Usb
-    PUBLIC
-      JosephsOddBuilder_Core
-      JosephsOddBuilder_Threads
-      JosephsOddBuilder_IO
-    PRIVATE
-      ${LibUsb-1.0_LIBRARIES}
-      ${LibUdev_LIBRARIES}
-      Threads::Threads
-      atomic
-)
-
-set_target_properties(JosephsOddBuilder_Usb PROPERTIES
-    VERSION ${PROJECT_VERSION}
-    SOVERSION ${PROJECT_VERSION_MAJOR}
-    OUTPUT_NAME "jobusb"
-    CXX_STANDARD 26
-    CXX_STANDARD_REQUIRED ON
-    CXX_VISIBILITY_PRESET hidden
-    VISIBILITY_INLINES_HIDDEN ON
+    EXPORT_FILE_NAME "${JOBUSB_EXPORT}"
 )
 
 target_compile_options(JosephsOddBuilder_Usb PRIVATE
@@ -100,39 +79,82 @@ target_link_options(JosephsOddBuilder_Usb PRIVATE
     -fcontracts
 )
 
+set_target_properties(JosephsOddBuilder_Usb PROPERTIES
+    EXPORT_NAME Usb
+    VERSION ${PROJECT_VERSION}
+    SOVERSION ${PROJECT_VERSION_MAJOR}
+    OUTPUT_NAME "JobUsb"
+    CXX_STANDARD 26
+    CXX_STANDARD_REQUIRED ON
+    CXX_EXTENSIONS OFF
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN ON
+)
+
+target_link_libraries(JosephsOddBuilder_Usb
+    PUBLIC
+        Job::Core
+        Job::Threads
+        Job::IO
+    PRIVATE
+        PkgConfig::LibUsb
+        PkgConfig::LibUdev
+        Threads::Threads
+        atomic
+)
+
 target_include_directories(JosephsOddBuilder_Usb PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/job_usb>
-    ## exp[ort file]
+
+    ## export file
     $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
 )
 
 install(TARGETS JosephsOddBuilder_Usb
-    EXPORT JosephsOddBuilderUsbTargets
+    EXPORT JobUsbTargets
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
 
-install(FILES ${JOBUSB_HEADERS}         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/job_usb)
-install(FILES ${JOB_USB_EXPORT_FILE}    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/job_usb)
+install(FILES ${JOBUSB_EXPORT}     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/job_usb)
+install(FILES ${JOBUSB_HEADERS}    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/job_usb)
+install(FILES ${JOBUSB_DB_HEADERS} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/job_usb)
+
+# [pkgconfig]
+set(JOBUSB_PC_CFLAGS "")
+if(NOT BUILD_SHARED_LIBS)
+    set(JOBUSB_PC_CFLAGS "-DJOBUSB_STATIC_DEFINE")
+endif()
 
 set(PKGCONFIG_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
-set(PKGCONFIG_FILE "${CMAKE_CURRENT_BINARY_DIR}/job_usb.pc")
+set(PKGCONFIG_FILE "${CMAKE_CURRENT_BINARY_DIR}/JobUsb.pc")
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/JobUsb.pc.in" "${PKGCONFIG_FILE}" @ONLY)
+install(FILES "${PKGCONFIG_FILE}" DESTINATION "${PKGCONFIG_INSTALL_DIR}")
 
-configure_file(
-    "${CMAKE_CURRENT_SOURCE_DIR}/jobusb.pc.in"
-    "${PKGCONFIG_FILE}"
-    @ONLY
+# [Cmake packaging]
+set(JOBUSB_CMAKE_INSTALL ${CMAKE_INSTALL_LIBDIR}/cmake/JobUsb)
+
+install(EXPORT JobUsbTargets
+    FILE JobUsbTargets.cmake
+    NAMESPACE Job::
+    DESTINATION "${JOBUSB_CMAKE_INSTALL}"
 )
 
-install(FILES "${PKGCONFIG_FILE}"
-    DESTINATION "${PKGCONFIG_INSTALL_DIR}"
+set(JOBUSB_VERSION_FILE "${CMAKE_CURRENT_BINARY_DIR}/JobUsbConfigVersion.cmake")
+write_basic_package_version_file(
+    "${JOBUSB_VERSION_FILE}"
+    VERSION ${PROJECT_VERSION}
+    COMPATIBILITY SameMajorVersion
 )
+install(FILES ${JOBUSB_VERSION_FILE} DESTINATION ${JOBUSB_CMAKE_INSTALL})
 
-install(EXPORT JosephsOddBuilderUsbTargets
-    FILE JosephsOddBuilderUsbTargets.cmake
-    NAMESPACE JOB::
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/JosephsOddBuilderUsb
+set(JOBUSB_CONFIG_FILE ${CMAKE_CURRENT_BINARY_DIR}/JobUsbConfig.cmake)
+configure_package_config_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/JobUsbConfig.cmake.in"
+    "${JOBUSB_CONFIG_FILE}"
+    INSTALL_DESTINATION "${JOBUSB_CMAKE_INSTALL}"
 )
+install(FILES ${JOBUSB_CONFIG_FILE} DESTINATION ${JOBUSB_CMAKE_INSTALL})

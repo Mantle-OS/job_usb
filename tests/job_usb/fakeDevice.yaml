@@ -15,7 +15,7 @@ m_location:
   m_busNumber: "3"
   m_deviceAddress: "17"
 m_strings:
-  m_manufacturer: "EMAC Inc."
-  m_product: "SOM-215GS"
+  m_manufacturer: "JOB Inc."
+  m_product: "SOM-FAKE"
   m_serialNumber: "ABC123456"
 m_state: {}

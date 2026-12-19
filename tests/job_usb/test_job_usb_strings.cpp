@@ -17,7 +17,7 @@ TEST_CASE("JobUsbStrings describes optional USB string descriptors",
 {
     JobUsbStrings strings{
         "JOB Inc.",
-        "SOM-215GS",
+        "SOM-FAKE",
         "ABC123456"
     };
 
@@ -26,7 +26,7 @@ TEST_CASE("JobUsbStrings describes optional USB string descriptors",
     REQUIRE(strings.serialNumber());
 
     REQUIRE(strings.manufacturerView() == "JOB Inc.");
-    REQUIRE(strings.productView() == "SOM-215GS");
+    REQUIRE(strings.productView() == "SOM-FAKE");
     REQUIRE(strings.serialNumberView() == "ABC123456");
 }
 

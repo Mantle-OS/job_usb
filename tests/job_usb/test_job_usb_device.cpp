@@ -38,7 +38,7 @@ TEST_CASE("JobUsbDevice combines descriptor location strings and runtime state",
         },
         JobUsbStrings{
             "JOB Inc.",
-            "SOM-215GS",
+            "SOM-FAKE",
             "ABC123456"
         },
         JobUsbState{
@@ -60,7 +60,7 @@ TEST_CASE("JobUsbDevice combines descriptor location strings and runtime state",
     REQUIRE(device.location().pathView() == "/sys/bus/usb/devices/3-2.4.1");
 
     REQUIRE(device.strings().manufacturerView() == "JOB Inc.");
-    REQUIRE(device.strings().productView() == "SOM-215GS");
+    REQUIRE(device.strings().productView() == "SOM-FAKE");
     REQUIRE(device.strings().serialNumberView() == "ABC123456");
 
     REQUIRE(device.state().present());
@@ -415,7 +415,7 @@ TEST_CASE("JobUsbDevice loads expected values from JOB JSON file",
     REQUIRE(device.location().deviceAddress() == 17);
 
     REQUIRE(device.strings().manufacturerView() == "JOB Inc.");
-    REQUIRE(device.strings().productView() == "SOM-215GS");
+    REQUIRE(device.strings().productView() == "SOM-FAKE");
     REQUIRE(device.strings().serialNumberView() == "ABC123456");
 
     REQUIRE(device.uid() == 0);
@@ -445,7 +445,7 @@ TEST_CASE("JobUsbDevice loads expected values from JOB YAML file",
     REQUIRE(device.location().deviceAddress() == 17);
 
     REQUIRE(device.strings().manufacturerView() == "JOB Inc.");
-    REQUIRE(device.strings().productView() == "SOM-215GS");
+    REQUIRE(device.strings().productView() == "SOM-FAKE");
     REQUIRE(device.strings().serialNumberView() == "ABC123456");
 
     REQUIRE(device.uid() == 0);
@@ -494,7 +494,7 @@ TEST_CASE("JobUsbDevice reflected connection propagates persistent device state"
     source->location().setPath("/sys/bus/usb/devices/3-2.4.1");
 
     source->strings().setManufacturer("JOB Inc.");
-    source->strings().setProduct("SOM-215GS");
+    source->strings().setProduct("SOM-FAKE");
     source->strings().setSerialNumber("ABC123456");
 
     source->updated.emit(*source);
@@ -508,7 +508,7 @@ TEST_CASE("JobUsbDevice reflected connection propagates persistent device state"
     REQUIRE(destination->location().pathView() == "/sys/bus/usb/devices/3-2.4.1");
 
     REQUIRE(destination->strings().manufacturerView() == "JOB Inc.");
-    REQUIRE(destination->strings().productView() == "SOM-215GS");
+    REQUIRE(destination->strings().productView() == "SOM-FAKE");
     REQUIRE(destination->strings().serialNumberView() == "ABC123456");
 
     // Runtime identity and runtime backend state belong to the destination.
